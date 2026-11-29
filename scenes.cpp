@@ -89,8 +89,9 @@ void SettingsScene::render() {
   // Draw the heading
   Renderer::queue(&_settingsText);
   // Draw each menu option
-  for (auto &item : menuItems) {
-    Renderer::queue(&item);
+  for (int i = 0; i < menuItems.size(); i++) {
+    Renderer::queue(&menuItems[i]);
+    Renderer::queue(&keyTexts[i]);
   }
   // Render the rest of the scene
   Scene::render();
@@ -120,27 +121,39 @@ void SettingsScene::load() {
   std::vector<std::string> options = {"MoveLeft", "MoveRight", "Jump", "Meow"};
   // Clear the existing menu items
   menuItems.clear();
+  // Clear any key text on screen
+  keyTexts.clear();
   // Start with the first option selected
   selectedIndex = 0;
+  // The check for whether a key is being pressed
+  waitingForKey = false;
   // Create each menu item
   for (int i = 0; i < options.size(); i++) {
-    sf::Text text;
-    text.setFont(_settingsFont);
-    text.setString(options[i]);
-    text.setCharacterSize(40);
-    text.setPosition(340.f, 140.f + i * 70.f);
+    sf::Text option;
+    option.setFont(_settingsFont);
+    option.setString(options[i]);
+    option.setCharacterSize(40);
+    option.setPosition(250.f, 150.f + i * 70.f);
     if (i == 0) {
-      text.setFillColor(sf::Color::Yellow);
+      option.setFillColor(sf::Color::Yellow);
     } else {
-      text.setFillColor(sf::Color::White);
+      option.setFillColor(sf::Color::White);
     }
-    menuItems.push_back(text);
+    menuItems.push_back(option);
+
+    sf::Text key;
+    key.setFont(_settingsFont);
+    key.setCharacterSize(35);
+    key.setPosition(550.f, 150.f + i * 70.f);
+    key.setString(
+        settingsKeyBind.getKeyName(settingsKeyBind.getBinding(options[i])));
+    keyTexts.push_back(key);
   }
 }
 
 void SettingsScene::unload() { Scene::unload(); }
 
-void MenuScene::unload() {}
+void MenuScene::unload() {};
 
 void LevelScene::load() { _load_level(param::level_1); }
 
@@ -179,8 +192,8 @@ void LevelScene::_load_level(const std::string &file_path) {
   }
 }
 
-// This loads the level, unless it is the end level/level 2, then it unloads the
-// level
+// This loads the level, unless it is the end level/level 2, then it unloads
+// the level
 void LevelScene::update(const float &dt) {
   //
   Scene::update(dt);
@@ -199,9 +212,9 @@ void LevelScene::render() {
   _entities.render();
 }
 
-/*Added event handling here so that if in game and Esc is pressed, then it takes
- * you right back to the loading menu. If from there you press Esc, you exit the
- * game
+/*Added event handling here so that if in game and Esc is pressed, then it
+ * takes you right back to the loading menu. If from there you press Esc, you
+ * exit the game
  */
 void LevelScene::handleEvent(const sf::Event &event) {
   if (event.type == sf::Event::KeyPressed) {

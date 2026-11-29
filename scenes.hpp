@@ -41,6 +41,8 @@ private:
   sf::Text _settingsText;
   sf::Font _settingsFont;
   std::vector<sf::Text> menuItems;
+  std::vector<sf::Text> keyTexts;
+  bool waitingForKey = false;
   int selectedIndex = 0;
 };
 
