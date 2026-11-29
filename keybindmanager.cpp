@@ -110,6 +110,20 @@ std::string KeyBindManager::getKeyName(sf::Keyboard::Key key) const {
     return "S";
   case sf::Keyboard::W:
     return "W";
+  case sf::Keyboard::Q:
+    return "Q";
+  case sf::Keyboard::E:
+    return "E";
+  case sf::Keyboard::F:
+    return "F";
+  case sf::Keyboard::R:
+    return "R";
+  case sf::Keyboard::Z:
+    return "Z";
+  case sf::Keyboard::X:
+    return "X";
+  case sf::Keyboard::C:
+    return "C";
   default:
     return "Unknown";
   }

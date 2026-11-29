@@ -50,6 +50,31 @@ void SettingsScene::update(const float &dt) { Scene::update(dt); }
 
 void SettingsScene::handleEvent(const sf::Event &event) {
   if (event.type == sf::Event::KeyPressed) {
+    // Check if we're waiting for a new key press
+    if (waitingForKey) {
+      std::string action;
+      switch (selectedIndex) {
+      case 0:
+        action = "MoveLeft";
+        break;
+      case 1:
+        action = "MoveRight";
+        break;
+      case 2:
+        action = "Jump";
+        break;
+      case 3:
+        action = "Meow";
+        break;
+      }
+      settingsKeyBind.setBinding(action, event.key.code);
+      keyTexts[selectedIndex].setString(
+          settingsKeyBind.getKeyName(event.key.code));
+      settingsKeyBind.writeToFile(settingsKeyBind.filepath);
+      waitingForKey = false;
+      return;
+    }
+
     if (event.key.code == sf::Keyboard::Down) {
       menuItems[selectedIndex].setFillColor(sf::Color::White);
       selectedIndex++;
@@ -67,20 +92,8 @@ void SettingsScene::handleEvent(const sf::Event &event) {
     } else if (event.key.code == sf::Keyboard::Escape) {
       gs::set_active_scene(Scenes::menu);
     } else if (event.key.code == sf::Keyboard::Enter) {
-      switch (selectedIndex) {
-      case 0:
-        // Change MoveLeft key
-        break;
-      case 1:
-        // Change MoveRight key
-        break;
-      case 2:
-        // Change Jump key
-        break;
-      case 3:
-        // Change Meow key
-        break;
-      }
+      waitingForKey = true;
+      keyTexts[selectedIndex].setString("Press a key...");
     }
   }
 }
