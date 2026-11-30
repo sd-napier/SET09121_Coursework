@@ -56,13 +56,13 @@ bool KeyBindManager::writeToFile(const std::string &filepath) const {
   return true;
 }
 
-// 2. Updates (or adds) a keybind in the map
+// Updates (or adds) a keybind in the map
 void KeyBindManager::setBinding(const std::string &action,
                                 sf::Keyboard::Key key) {
   _bindings[action] = key;
 }
 
-// 3. Looks up which key is currently bound to an action
+// Looks up which key is currently bound to an action
 sf::Keyboard::Key KeyBindManager::getBinding(const std::string &action) const {
   auto it = _bindings.find(action);
 
@@ -87,7 +87,7 @@ bool KeyBindManager::isActionPressed(const std::string &action) const {
 }
 
 // So this part ensures that, for common keys used in games, the key names
-// appear on-screen/in a UI for easier use
+// appear on-screen/in a UI for easier use, otherwise "Unknown" is displayed
 std::string KeyBindManager::getKeyName(sf::Keyboard::Key key) const {
   switch (key) {
   case sf::Keyboard::Left:
