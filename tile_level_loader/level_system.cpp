@@ -82,6 +82,7 @@ void LevelSystem::load_level(const std::string &path, float tile_size) {
     }
     x++;
   }
+
   if (temp_tiles.size() != (w * h)) {
     throw std::string("Can't parse level file") + path;
   }
