@@ -126,7 +126,7 @@ void SettingsScene::load() {
   // Set up the heading
   _settingsText.setFont(_settingsFont);
   _settingsText.setCharacterSize(50);
-  _settingsText.setString("You can change keyboard settings here:\n");
+  _settingsText.setString("Press Enter to change a key:\n");
   _settingsText.setPosition(100.f, 40.f);
   // Load keyboard bindings
   settingsKeyBind.loadFromFile(settingsKeyBind.filepath);
