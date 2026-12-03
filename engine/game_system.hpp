@@ -33,7 +33,7 @@ private:
 /*
  * Modified the Scene class to have an event handler override, necessary to
  * ensure the new window for keyboard settings menu on the loading menu has
- * events to capture keypresses in that outside of the main settings menu
+ * events to capture keypresses in that, outside of the main settings menu
  *
  */
 class Scene {
