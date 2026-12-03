@@ -6,7 +6,8 @@
 
 std::shared_ptr<Scene> GameSystem::_active_scene;
 bool GameSystem::_physics_enabled;
-sf::Music GameSystem::_game_music;
+// Added unique pointer for music playing to prevent segmentation fault
+std::unique_ptr<sf::Music> GameSystem::_game_music = nullptr;
 /*
 
 */
@@ -18,20 +19,22 @@ void GameSystem::start(unsigned int width, unsigned int height,
   Renderer::initialise(window);
   _init();
   sf::Event event;
-
+  _game_music = std::make_unique<sf::Music>();
   // This section loads the audio/game audio, loops it until the game closes
-  if (!_game_music.openFromFile("resources/audio/Battle.ogg")) {
+  if (!_game_music->openFromFile("resources/audio/Battle.ogg")) {
     std::cout << "Issue with audio loading" << std::endl;
   }
-  _game_music.setVolume(50.f);
-  _game_music.play();
-  _game_music.setLoop(true);
+
+  _game_music->setVolume(50.f);
+  _game_music->play();
+  _game_music->setLoop(true);
   while (window.isOpen()) {
     static sf::Clock clock;
     float dt = clock.restart().asSeconds();
     while (window.pollEvent(event)) {
       if (event.type == sf::Event::Closed) {
         window.close();
+        _game_music->stop();
         clean();
         return;
       }
@@ -47,7 +50,6 @@ void GameSystem::start(unsigned int width, unsigned int height,
     window.display();
   }
   // Stops audio upon end of game loop
-  _game_music.stop();
   window.close();
   clean();
 }

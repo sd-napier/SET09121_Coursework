@@ -27,7 +27,7 @@ private:
   static void _render();
   static std::shared_ptr<Scene> _active_scene;
   static bool _physics_enabled;
-  static sf::Music _game_music;
+  static std::unique_ptr<sf::Music> _game_music;
 };
 
 /*

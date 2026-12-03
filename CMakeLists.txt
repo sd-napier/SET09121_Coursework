@@ -30,7 +30,7 @@ add_library(engine STATIC engine/game_system.cpp
                         engine/ecm.cpp
                         engine/physics.cpp)
 target_include_directories(engine INTERFACE engine ${SFML_INCS} ${B2D_INCS} tile_level_loader)
-target_link_libraries(engine sfml-graphics box2d tile_level)
+target_link_libraries(engine sfml-graphics box2d tile_level sfml-audio)
 
 #### executable ####
 add_executable(platformer 
