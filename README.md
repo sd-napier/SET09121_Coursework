@@ -1,0 +1,1 @@
+[![CMake on multiple platforms](https://github.com/sd-napier/SET09121_Coursework/actions/workflows/cmake-multi-platform.yml/badge.svg)](https://github.com/sd-napier/SET09121_Coursework/actions/workflows/cmake-multi-platform.yml)
