@@ -22,7 +22,7 @@ link_directories("${CMAKE_BINARY_DIR}/lib/box2d/bin")
 #### level system ####
 add_library(tile_level STATIC tile_level_loader/level_system.cpp)
 target_include_directories(tile_level INTERFACE tile_level_loader)
-target_link_libraries(tile_level sfml-graphics)
+target_link_libraries(tile_level sfml-graphics sfml-audio)
 
 #### Engine ####
 add_library(engine STATIC engine/game_system.cpp 

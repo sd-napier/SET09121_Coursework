@@ -1,5 +1,6 @@
 #pragma once
 #include "ecm.hpp"
+#include <SFML/Audio/Music.hpp>
 #include <SFML/Graphics.hpp>
 #include <memory>
 #include <vector>
@@ -26,6 +27,7 @@ private:
   static void _render();
   static std::shared_ptr<Scene> _active_scene;
   static bool _physics_enabled;
+  static sf::Music _game_music;
 };
 
 /*

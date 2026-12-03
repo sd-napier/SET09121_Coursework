@@ -1,11 +1,12 @@
 #include "game_system.hpp"
 #include "physics.hpp"
 #include "renderer.hpp"
+#include <SFML/Audio/Music.hpp>
 #include <iostream>
 
 std::shared_ptr<Scene> GameSystem::_active_scene;
 bool GameSystem::_physics_enabled;
-
+sf::Music GameSystem::_game_music;
 /*
 
 */
@@ -17,6 +18,14 @@ void GameSystem::start(unsigned int width, unsigned int height,
   Renderer::initialise(window);
   _init();
   sf::Event event;
+
+  // This section loads the audio/game audio, loops it until the game closes
+  if (!_game_music.openFromFile("resources/audio/Battle.ogg")) {
+    std::cout << "Issue with audio loading" << std::endl;
+  }
+  _game_music.setVolume(50.f);
+  _game_music.play();
+  _game_music.setLoop(true);
   while (window.isOpen()) {
     static sf::Clock clock;
     float dt = clock.restart().asSeconds();
@@ -37,6 +46,8 @@ void GameSystem::start(unsigned int width, unsigned int height,
     // Wait for Vsync
     window.display();
   }
+  // Stops audio upon end of game loop
+  _game_music.stop();
   window.close();
   clean();
 }
