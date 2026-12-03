@@ -4,9 +4,9 @@ name: CMake in Dev for Windows and Linux
 
 on:
   push:
-    branches: [ "FEATURE---Settings_Menu" ]
+    branches: [ "FEATURE---background/game-audi-integration" ]
   pull_request:
-    branches: [ "FEATURE---Settings_Menu" ]
+    branches: [ "FEATURE---background/game-audi-integration" ]
 
 jobs:
   build:

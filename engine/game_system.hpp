@@ -1,5 +1,6 @@
 #pragma once
 #include "ecm.hpp"
+#include <SFML/Audio/Music.hpp>
 #include <SFML/Graphics.hpp>
 #include <memory>
 #include <vector>
@@ -26,12 +27,13 @@ private:
   static void _render();
   static std::shared_ptr<Scene> _active_scene;
   static bool _physics_enabled;
+  static std::unique_ptr<sf::Music> _game_music;
 };
 
 /*
- * Modified the Scene class to have an event handler overried, necessary to
+ * Modified the Scene class to have an event handler override, necessary to
  * ensure the new window for keyboard settings menu on the loading menu has
- * events to capture keypresses in that outside of the main settings menu
+ * events to capture keypresses in that, outside of the main settings menu
  *
  */
 class Scene {
