@@ -8,7 +8,7 @@ where the resources are and what the physics properties of the character are.
 struct Parameters {
   static constexpr int game_width = 1920;
   static constexpr int game_height = 1080;
-  static constexpr float tile_size = 55.0f;
+  static constexpr float tile_size = 48.0f;
   static constexpr char const *level_1 = "resources/levels/level_1.txt";
   static constexpr char const *level_2 = "resources/levels/level_2.txt";
   static constexpr float player_size[2] = {48.f, 48.f};

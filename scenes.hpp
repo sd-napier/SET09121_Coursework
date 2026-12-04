@@ -60,6 +60,7 @@ public:
 
 private:
   std::shared_ptr<Entity> _player;
+  std::shared_ptr<Entity> _enemy;
   std::vector<std::shared_ptr<Entity>> _walls;
   void _load_level(const std::string &file_path);
 };
