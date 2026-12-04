@@ -217,7 +217,7 @@ void LevelScene::_load_level(const std::string &file_path) {
   enemySprite->get_sprite().setTextureRect(sf::IntRect(0, 0, 32, 32));
 
   // Centre the sprite around the player's position.
-  playerSprite->get_sprite().setOrigin(24.f, 24.f);
+  playerSprite->get_sprite().setOrigin(24.f, 38.f);
 
   // Centre the sprite around the enemy's position.
   enemySprite->get_sprite().setOrigin(16.f, 16.f);
@@ -226,7 +226,7 @@ void LevelScene::_load_level(const std::string &file_path) {
   /* sprite->get_sprite().setScale(param::player_size[0] / 48.f,
                                 param::player_size[1] / 48.f);
  */
-  playerSprite->get_sprite().setScale(1.5f, 1.5f);
+  playerSprite->get_sprite().setScale(2.5f, 2.5f);
   //
   std::shared_ptr<PlayerPhysicsComponent> cmp =
       _player->add_component<PlayerPhysicsComponent>(
