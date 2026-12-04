@@ -241,7 +241,9 @@ void LevelScene::render() {
   //
   ls::render(Renderer::get_window());
   Scene::render();
-  _entities.render();
+  // Test removal of code below, concerned it might duplicate rendering of
+  // entities
+  // _entities.render();
 }
 
 /*Added event handling here so that if in game and Esc is pressed, then it
