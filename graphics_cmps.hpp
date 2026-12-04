@@ -34,17 +34,17 @@ protected:
   float _animationTimer = 0.f;
   float _animationSpeed = 0.12f;
   int _currentFrame = 0;
-  int _frameCount = 15;
-  int _animationRow = 3;
+  int _frameCount = 1;
+  int _animationRow = 0;
+  bool _isMoving = false;
 
 public:
   SpriteComponent() = delete;
-
   explicit SpriteComponent(Entity *p);
   void update(const float &dt) override;
   void render() override;
-
   sf::Sprite &get_sprite() const;
-
   void set_texure(std::shared_ptr<sf::Texture> tex);
+  void set_animation(int row, int frameCount, float speed);
+  void set_moving(bool moving);
 };

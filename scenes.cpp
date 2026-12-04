@@ -229,9 +229,8 @@ void LevelScene::_load_level(const std::string &file_path) {
   // Assign the texture atlas to the sprite.
   playerSprite->set_texure(playerTexture);
 
-  // Set the initial frame to the first idle frame.
-  // Idle is row 2, and each frame is 48 x 48 pixels.
-  playerSprite->get_sprite().setTextureRect(sf::IntRect(0, 2 * 48, 48, 48));
+  // Does the animation in the scene for the player
+  playerSprite->set_animation(3, 15, 0.12f);
 
   // Centre the sprite around the player's position.
   playerSprite->get_sprite().setOrigin(24.f, 38.f);
