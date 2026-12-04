@@ -176,21 +176,40 @@ void LevelScene::_load_level(const std::string &file_path) {
   _player = make_entity();
   _player->set_position(ls::get_start_position());
 
-  //
-  std::shared_ptr<ShapeComponent> shape =
-      _player->add_component<ShapeComponent>();
-  shape->set_shape<sf::RectangleShape>(
-      sf::Vector2f(param::player_size[0], param::player_size[1]));
-  shape->get_shape().setFillColor(sf::Color::Yellow);
-  shape->get_shape().setOrigin(
-      sf::Vector2f(param::player_size[0] / 2.f, param::player_size[1] / 2.f));
+  // Initialises the texture pointer
+  static std::shared_ptr<sf::Texture> playerTexture =
+      std::make_shared<sf::Texture>();
 
+  // Check whether the texture has already loaded.
+  if (playerTexture->getSize().x == 0) {
+    if (!playerTexture->loadFromFile("resources/textures/Cat-sheet.png")) {
+      std::cout << "Failed to load player texture!" << std::endl;
+    }
+  }
+  // Adds the sprite
+  std::shared_ptr<SpriteComponent> sprite =
+      _player->add_component<SpriteComponent>();
+  // Assign the texture atlas to the sprite.
+  sprite->set_texure(playerTexture);
+
+  // Set the initial frame to the first idle frame.
+  // Idle is row 2, and each frame is 48 x 48 pixels.
+  sprite->get_sprite().setTextureRect(sf::IntRect(0, 2 * 48, 48, 48));
+
+  // Centre the sprite around the player's position.
+  sprite->get_sprite().setOrigin(24.f, 24.f);
+
+  // Scale the sprite to match the player's physics size
+  /* sprite->get_sprite().setScale(param::player_size[0] / 48.f,
+                                param::player_size[1] / 48.f);
+ */
+  sprite->get_sprite().setScale(1.5f, 1.5f);
   //
   std::shared_ptr<PlayerPhysicsComponent> cmp =
       _player->add_component<PlayerPhysicsComponent>(
           sf::Vector2f(param::player_size[0], param::player_size[1]));
 
-  //
+  // Creates a capsule shape that prevents "sticking" when jumping onto it
   cmp->create_capsule_shape(
       sf::Vector2f(param::player_size[0], param::player_size[1]),
       param::player_weight, param::player_friction, param::player_restitution);
