@@ -122,6 +122,9 @@ void LevelSystem::build_sprites() {
       Tile tile = get_tile({x, y});
       if (tile == WALL) {
         sprite_shape->setTexture(&_tileset_texture);
+        // This bit here is crucial and took a lot of time and error to get
+        // right, it selects the correct texture from the texture sheet
+        // according to position
         sprite_shape->setTextureRect(sf::IntRect(96, 0, 48, 32));
         sprite_shape->setFillColor(sf::Color::White);
       } else {
