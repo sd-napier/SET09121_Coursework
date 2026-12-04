@@ -220,13 +220,13 @@ void LevelScene::_load_level(const std::string &file_path) {
   playerSprite->get_sprite().setOrigin(24.f, 38.f);
 
   // Centre the sprite around the enemy's position.
-  enemySprite->get_sprite().setOrigin(16.f, 16.f);
+  enemySprite->get_sprite().setOrigin(16.f, 22.f);
 
-  // Scale the sprite to match the player's physics size
-  /* sprite->get_sprite().setScale(param::player_size[0] / 48.f,
-                                param::player_size[1] / 48.f);
- */
+  // Scale the player/cat sprite to match the player's physics size
   playerSprite->get_sprite().setScale(2.5f, 2.5f);
+
+  // Scale the enemy sprite the same way as above
+  enemySprite->get_sprite().setScale(2.5f, 2.5f);
   //
   std::shared_ptr<PlayerPhysicsComponent> cmp =
       _player->add_component<PlayerPhysicsComponent>(
