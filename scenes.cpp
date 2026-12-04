@@ -175,8 +175,35 @@ void LevelScene::_load_level(const std::string &file_path) {
   ls::load_level(file_path, param::tile_size);
   _player = make_entity();
   _player->set_position(ls::get_start_position());
-  _enemy = make_entity();
-  _enemy->set_position(ls::get_start_position());
+  // Need a collection here to hold all the enemy entities
+  std::vector<std::vector<sf::Vector2i>> enemyGroups =
+      ls::get_groups(ls::ENEMY);
+
+  // Finds all enemy markers in the level
+  for (const auto &group : enemyGroups) {
+    if (group.empty())
+      continue;
+    // Creates enemies
+    auto enemy = make_entity();
+    // Positions each entity on the tile it's set to
+    sf::Vector2i spawn = group.front();
+    // Search downwards for the first wall tile
+    int groundY = spawn.y;
+    while (groundY < ls::get_height() &&
+           ls::get_tile({spawn.x, groundY}) != ls::WALL) {
+      groundY++;
+    }
+    if (groundY < ls::get_height()) {
+      sf::Vector2f position = ls::get_tile_position({spawn.x, groundY});
+      // Position the rat on top of the platform
+      position.y -= 26.f;
+      enemy->set_position(position);
+
+      // sf::Vector2f pos = enemy->get_position();
+    }
+    // Stores the enemies
+    _enemies.push_back(enemy);
+  }
 
   // Initialises the player/cat texture pointer
   static std::shared_ptr<sf::Texture> playerTexture =
@@ -202,31 +229,33 @@ void LevelScene::_load_level(const std::string &file_path) {
   // Assign the texture atlas to the sprite.
   playerSprite->set_texure(playerTexture);
 
-  // Add the rat sprite
-  std::shared_ptr<SpriteComponent> enemySprite =
-      _enemy->add_component<SpriteComponent>();
-  // Assign the rat texture
-  enemySprite->set_texure(ratTexture);
-
   // Set the initial frame to the first idle frame.
   // Idle is row 2, and each frame is 48 x 48 pixels.
   playerSprite->get_sprite().setTextureRect(sf::IntRect(0, 2 * 48, 48, 48));
 
-  // Set the initial frame to the first idle frame.
-  // Idle is row 2, and each frame is 4 of 32 x 32 pixels.
-  enemySprite->get_sprite().setTextureRect(sf::IntRect(0, 0, 32, 32));
-
   // Centre the sprite around the player's position.
   playerSprite->get_sprite().setOrigin(24.f, 38.f);
-
-  // Centre the sprite around the enemy's position.
-  enemySprite->get_sprite().setOrigin(16.f, 22.f);
 
   // Scale the player/cat sprite to match the player's physics size
   playerSprite->get_sprite().setScale(2.5f, 2.5f);
 
-  // Scale the enemy sprite the same way as above
-  enemySprite->get_sprite().setScale(2.5f, 2.5f);
+  for (const auto &enemy : _enemies) {
+    auto enemySprite = enemy->add_component<SpriteComponent>();
+
+    // Sets the rat texture
+    enemySprite->set_texure(ratTexture);
+
+    // Set the initial frame to the first idle frame.
+    // Idle is row 2, and each frame is 4 of 32 x 32 pixels.
+    enemySprite->get_sprite().setTextureRect(sf::IntRect(0, 0, 32, 32));
+
+    // Centre the sprite around the enemy's position.
+    enemySprite->get_sprite().setOrigin(16.f, 22.f);
+
+    // Scale the enemy sprite the same way as above
+    enemySprite->get_sprite().setScale(2.5f, 2.5f);
+  }
+
   //
   std::shared_ptr<PlayerPhysicsComponent> cmp =
       _player->add_component<PlayerPhysicsComponent>(
@@ -286,4 +315,5 @@ void LevelScene::unload() {
   Scene::unload();
   _player.reset();
   _walls.clear();
+  _enemies.clear();
 }

@@ -30,6 +30,12 @@ class SpriteComponent : public Component {
 protected:
   std::shared_ptr<sf::Sprite> _sprite;
   std::shared_ptr<sf::Texture> _texture;
+  // Animation variables
+  float _animationTimer = 0.f;
+  float _animationSpeed = 0.12f;
+  int _currentFrame = 0;
+  int _frameCount = 15;
+  int _animationRow = 3;
 
 public:
   SpriteComponent() = delete;

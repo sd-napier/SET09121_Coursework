@@ -7,11 +7,11 @@ w            wwww               w
 w                 n             w
 w                 wwwwww        w
 w                               w
-w                         www   w
-w                 wwww          w
+w             wwwwww            w
+w                               w
 w       wwww                    w
-w                  n            w
-w      n       wwwww            w
+w            n                  w
+w      n     wwwww              w
 w      wwwww                    w
 w                               w
 w    s                          w
