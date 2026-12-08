@@ -226,8 +226,8 @@ void LevelScene::render() {
 }
 
 /*Added event handling here so that if in game and Esc is pressed, then it
- * takes you right back to the loading menu. If from there you press Esc, you
- * exit the game
+ * takes you right back to the loading menu (Scenes::menu). If from there you
+ * press Esc, you exit the game
  */
 void LevelScene::handleEvent(const sf::Event &event) {
   if (event.type == sf::Event::KeyPressed) {
