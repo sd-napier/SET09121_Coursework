@@ -153,12 +153,15 @@ LevelSystem::Tile LevelSystem::get_tile(sf::Vector2i p) {
 }
 
 LevelSystem::Tile LevelSystem::get_tile_at(sf::Vector2f v) {
-  auto a = v - _offset;
-  if (a.x < 0 || a.y < 0) {
+  
+  const sf::Vector2f origin = get_tile_position({0, 0});
+  const sf::Vector2f local = v - origin;
+
+  if (local.x < 0 || local.y < 0) {
     return EMPTY;
     // throw std::string("Tile out of range ");
   }
-  return get_tile(sf::Vector2i((v - _offset) / (_tile_size)));
+  return get_tile(sf::Vector2i(static_cast<int>(local.x / _tile_size), static_cast<int>(local.y / _tile_size)));
 }
 
 void LevelSystem::render(sf::RenderWindow &window) {

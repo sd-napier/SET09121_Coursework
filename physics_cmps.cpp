@@ -125,7 +125,6 @@ void PlatformComponent::_create_chain_shape(
 }
 
 void PhysicsComponent::update(const float &dt) {
-  std::cout << dt << std::endl;
   _parent->set_position(ph::invert_height(
       ph::bv2_to_sv2(b2Body_GetPosition(_body_id)), param::game_height));
   _parent->set_rotation((180 / M_PI) *
