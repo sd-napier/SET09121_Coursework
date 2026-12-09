@@ -125,7 +125,6 @@ void PlatformComponent::_create_chain_shape(
 }
 
 void PhysicsComponent::update(const float &dt) {
-  std::cout << dt << std::endl;
   _parent->set_position(ph::invert_height(
       ph::bv2_to_sv2(b2Body_GetPosition(_body_id)), param::game_height));
   _parent->set_rotation((180 / M_PI) *
@@ -295,7 +294,10 @@ void PlayerPhysicsComponent::update(const float &dt) {
   b2Vec2 b2_pos = ph::sv2_to_bv2(ph::invert_height(pos, param::game_height));
 
   // Teleport to start if we fall off map.
-  if (pos.y > ls::get_height() * param::tile_size) {
+  // Changed this as the teleport was happening constantly and blocking my
+  // player from moving at all. Made sure that as long as y is less than the
+  // game height, there's no teleporting
+  if (pos.y > param::game_height) {
     teleport(ls::get_start_position());
   }
   if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
@@ -335,6 +337,5 @@ void PlayerPhysicsComponent::update(const float &dt) {
   v.x = copysign(std::min(abs(v.x), _max_velocity.x), v.x);
   v.y = copysign(std::min(abs(v.y), _max_velocity.y), v.y);
   set_velocity(v);
-
   PhysicsComponent::update(dt);
 }

@@ -4,9 +4,9 @@ name: CMake in Dev for Windows and Linux
 
 on:
   push:
-    branches: [ "FEATURE---background/game-audi-integration" ]
+    branches: [ "ENHANCEMENT---sprite-textures-and-game-levels" ]
   pull_request:
-    branches: [ "FEATURE---background/game-audi-integration" ]
+    branches: [ "ENHANCEMENT---sprite-textures-and-game-levels" ]
 
 jobs:
   build:

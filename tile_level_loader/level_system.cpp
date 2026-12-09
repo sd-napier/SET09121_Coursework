@@ -1,4 +1,5 @@
 #include "level_system.hpp"
+#include "../game_parameters.hpp"
 #include <fstream>
 #include <iostream>
 
@@ -7,6 +8,7 @@ int LevelSystem::_width;
 int LevelSystem::_height;
 sf::Vector2f LevelSystem::_offset(0.0f, 0.0f);
 sf::Vector2f LevelSystem::_start_position;
+sf::Texture LevelSystem::_tileset_texture;
 
 float LevelSystem::_tile_size(100.f);
 std::vector<std::unique_ptr<sf::RectangleShape>> LevelSystem::_sprites;
@@ -31,7 +33,13 @@ void LevelSystem::set_color(LevelSystem::Tile t, sf::Color c) {
 
 void LevelSystem::load_level(const std::string &path, float tile_size) {
   _tile_size = tile_size;
+  if (_tileset_texture.getSize().x == 0) {
+    if (!_tileset_texture.loadFromFile("resources/textures/Tileset_Cave.png")) {
+      throw std::string("Failed to load cave tileset");
+    }
+  }
   int w = 0, h = 0;
+  sf::Vector2i start_tile;
   std::string buffer;
 
   // Load in file to buffer
@@ -56,7 +64,8 @@ void LevelSystem::load_level(const std::string &path, float tile_size) {
       break;
     case 's':
       temp_tiles.push_back(START);
-      _start_position = get_tile_position({x, h});
+      start_tile = {x, h};
+      break;
       break;
     case 'e':
       temp_tiles.push_back(END);
@@ -70,12 +79,13 @@ void LevelSystem::load_level(const std::string &path, float tile_size) {
     case 'n':
       temp_tiles.push_back(ENEMY);
       break;
-    case '\n':      // end of line
-      if (w == 0) { // if we haven't written width yet
-        w = i;      // set width
+    case '\n':
+      if (w == 0) {
+        w = x;
       }
       x = 0;
-      h++; // increment height
+      h++;
+      continue;
       break;
     default:
       std::cout << c << std::endl; // Don't know what this tile type is
@@ -87,8 +97,15 @@ void LevelSystem::load_level(const std::string &path, float tile_size) {
     throw std::string("Can't parse level file") + path;
   }
   _tiles = std::make_unique<Tile[]>(w * h);
-  _width = w; // set static class vars
+  // set static class variables for width and height
+  _width = w;
   _height = h;
+  _tiles = std::make_unique<Tile[]>(w * h);
+  _width = w;
+  _height = h;
+  _start_position = get_tile_position(start_tile);
+  _start_position.x += _tile_size / 2.f;
+  _start_position.y += _tile_size - 24.f;
   std::copy(temp_tiles.begin(), temp_tiles.end(), &_tiles[0]);
   std::cout << "Level " << path << " Loaded. " << w << "x" << h << std::endl;
   build_sprites();
@@ -98,19 +115,33 @@ void LevelSystem::build_sprites() {
   _sprites.clear();
   for (int y = 0; y < LevelSystem::get_height(); ++y) {
     for (int x = 0; x < LevelSystem::get_width(); ++x) {
-      std::unique_ptr<sf::RectangleShape> s =
+      std::unique_ptr<sf::RectangleShape> sprite_shape =
           std::make_unique<sf::RectangleShape>();
-      s->setPosition(get_tile_position({x, y}));
-      s->setSize(sf::Vector2f(_tile_size, _tile_size));
-      s->setFillColor(get_color(get_tile({x, y})));
-      _sprites.push_back(std::move(s));
+      sprite_shape->setPosition(get_tile_position({x, y}));
+      sprite_shape->setSize(sf::Vector2f(_tile_size, _tile_size));
+      Tile tile = get_tile({x, y});
+      if (tile == WALL) {
+        sprite_shape->setTexture(&_tileset_texture);
+        // This bit here is crucial and took a lot of time and error to get
+        // right, it selects the correct texture from the texture sheet
+        // according to position
+        sprite_shape->setTextureRect(sf::IntRect(96, 0, 48, 32));
+        sprite_shape->setFillColor(sf::Color::White);
+      } else {
+        sprite_shape->setFillColor(get_color(tile));
+      }
+      _sprites.push_back(std::move(sprite_shape));
     }
   }
 }
 
-sf::Vector2f LevelSystem::get_tile_position(sf::Vector2i p) {
-
-  return (sf::Vector2f(p.x, p.y) * _tile_size);
+sf::Vector2f LevelSystem::get_tile_position(sf::Vector2i position) {
+  float level_width = _width * _tile_size;
+  float level_height = _height * _tile_size;
+  float offset_x = (Parameters::game_width - level_width) / 2.f;
+  float offset_y = (Parameters::game_height - level_height) / 2.f;
+  return sf::Vector2f(position.x * _tile_size + offset_x,
+                      position.y * _tile_size + offset_y);
 }
 
 LevelSystem::Tile LevelSystem::get_tile(sf::Vector2i p) {
@@ -122,12 +153,15 @@ LevelSystem::Tile LevelSystem::get_tile(sf::Vector2i p) {
 }
 
 LevelSystem::Tile LevelSystem::get_tile_at(sf::Vector2f v) {
-  auto a = v - _offset;
-  if (a.x < 0 || a.y < 0) {
+  
+  const sf::Vector2f origin = get_tile_position({0, 0});
+  const sf::Vector2f local = v - origin;
+
+  if (local.x < 0 || local.y < 0) {
     return EMPTY;
     // throw std::string("Tile out of range ");
   }
-  return get_tile(sf::Vector2i((v - _offset) / (_tile_size)));
+  return get_tile(sf::Vector2i(static_cast<int>(local.x / _tile_size), static_cast<int>(local.y / _tile_size)));
 }
 
 void LevelSystem::render(sf::RenderWindow &window) {

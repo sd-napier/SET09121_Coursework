@@ -16,6 +16,12 @@ void GameSystem::start(unsigned int width, unsigned int height,
                        bool physics_enabled) {
   _physics_enabled = physics_enabled;
   sf::RenderWindow window(sf::VideoMode({width, height}), name);
+
+  // Added this code to try get around the game border not being correctly drawn
+  sf::View gameView(sf::FloatRect(0.f, 0.f, static_cast<float>(width),
+                                  static_cast<float>(height)));
+
+  window.setView(gameView);
   Renderer::initialise(window);
   _init();
   sf::Event event;
