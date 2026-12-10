@@ -1,16 +1,16 @@
 #include "scenes.hpp"
 #include "SFML/Window/Keyboard.hpp"
+#include "enemy_cmps.hpp"
 #include "game_parameters.hpp"
 #include "graphics_cmps.hpp"
 #include "keybindmanager.hpp"
 #include "physics_cmps.hpp"
 #include "renderer.hpp"
 #include "tile_level_loader/level_system.hpp"
-#include "enemy_cmps.hpp"
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <memory>
-#include <cmath>
-#include <algorithm>
 #include <string>
 
 using ls = LevelSystem;
@@ -20,8 +20,7 @@ using gs = GameSystem;
 namespace {
 const char *levels[] = {param::level_1, param::level_2};
 constexpr int num_levels = sizeof(levels) / sizeof(levels[0]);
-}
-
+} // namespace
 
 std::shared_ptr<Scene> Scenes::menu;
 std::shared_ptr<Scene> Scenes::level;
@@ -31,8 +30,6 @@ std::shared_ptr<Scene> Scenes::gameover;
 int Scenes::finalScore = 0;
 float Scenes::timeLeftAtFinish = 0.f;
 float Scenes::screenTimer = 0.f;
-
-
 
 // Instantiate the key bind manager here, note that a reference is used because
 // otherwise a copy of the object would be created/would not compile
@@ -79,9 +76,6 @@ void SettingsScene::handleEvent(const sf::Event &event) {
         break;
       case 2:
         action = "Jump";
-        break;
-      case 3:
-        action = "Meow";
         break;
       }
       settingsKeyBind.setBinding(action, event.key.code);
@@ -148,7 +142,7 @@ void SettingsScene::load() {
   // Load keyboard bindings
   settingsKeyBind.loadFromFile(settingsKeyBind.filepath);
   // Menu options
-  std::vector<std::string> options = {"MoveLeft", "MoveRight", "Jump", "Meow"};
+  std::vector<std::string> options = {"MoveLeft", "MoveRight", "Jump"};
   // Clear the existing menu items
   menuItems.clear();
   // Clear any key text on screen
@@ -185,7 +179,7 @@ void SettingsScene::unload() { Scene::unload(); }
 
 void MenuScene::unload() {};
 
-void LevelScene::load() { 
+void LevelScene::load() {
   // Set up the on-screen timer (top-left, above the level area)
   _hubFont.loadFromFile("resources/fonts/PixelGameFont.ttf");
   _hubText.setFont(_hubFont);
@@ -202,7 +196,7 @@ void LevelScene::_startRun() {
 }
 
 void LevelScene::_load_level(const std::string &file_path) {
-  
+
   if (_player) {
     unload();
   }
@@ -222,7 +216,6 @@ void LevelScene::_load_level(const std::string &file_path) {
       continue;
     const sf::Vector2i spawn = group.front();
 
-    
     int ground_y = spawn.y;
     while (ground_y < ls::get_height() &&
            ls::get_tile({spawn.x, ground_y}) != ls::WALL) {
@@ -234,12 +227,11 @@ void LevelScene::_load_level(const std::string &file_path) {
                 << spawn.y << std::endl;
       continue;
     }
-
-
+    // This part creates the enemies according to pre-set positions
     auto enemy = make_entity();
     sf::Vector2f pos = ls::get_tile_position({spawn.x, ground_y});
-    pos.x += param::tile_size / 2.f; 
-    pos.y -= rat_feet_offset;       
+    pos.x += param::tile_size / 2.f;
+    pos.y -= rat_feet_offset;
     enemy->set_position(pos);
     _enemies.push_back(enemy);
   }
@@ -321,7 +313,9 @@ void LevelScene::update(const float &dt) {
   _entities.update(dt);
 
   _timeLeft -= dt;
-  if (_hitCooldown > 0.f){ _hitCooldown -= dt;}
+  if (_hitCooldown > 0.f) {
+    _hitCooldown -= dt;
+  }
 
   if (_hitCooldown <= 0.f) {
     const sf::Vector2f pp = _player->get_position();
@@ -345,12 +339,14 @@ void LevelScene::update(const float &dt) {
     return;
   }
 
-  _hubText.setString("Time: " + std::to_string(static_cast<int>(std::ceil(_timeLeft))));
+  _hubText.setString("Time: " +
+                     std::to_string(static_cast<int>(std::ceil(_timeLeft))));
   _hubText.setFillColor(_timeLeft < 10.f ? sf::Color::Red : sf::Color::White);
 
   if (ls::get_tile_at(_player->get_position()) == ls::END) {
-    if(_level_index == num_levels - 1) {
-      Scenes::finalScore = static_cast<int>(_timeLeft * param::score_per_second);
+    if (_level_index == num_levels - 1) {
+      Scenes::finalScore =
+          static_cast<int>(_timeLeft * param::score_per_second);
       Scenes::timeLeftAtFinish = _timeLeft;
       Scenes::screenTimer = 0.f;
       gs::set_active_scene(Scenes::win);
@@ -396,10 +392,11 @@ void Winscene::load() {
 }
 
 void Winscene::update(const float &dt) {
-  _winText.setString("YOU WIN!\n\nTime left: " +
-                  std::to_string(static_cast<int>(Scenes::timeLeftAtFinish)) +
-                  "s\nScore: " + std::to_string(Scenes::finalScore) +
-                  "\n\nReturning to the menu...");
+  _winText.setString(
+      "YOU WIN!\n\nTime left: " +
+      std::to_string(static_cast<int>(Scenes::timeLeftAtFinish)) +
+      "s\nScore: " + std::to_string(Scenes::finalScore) +
+      "\n\nReturning to the menu...");
   Scenes::screenTimer += dt;
   if (Scenes::screenTimer >= param::end_screen_time) {
     gs::set_active_scene(Scenes::menu);
@@ -412,16 +409,15 @@ void Winscene::render() {
   Scene::render();
 }
 
-void Winscene::unload() {
-  Scene::unload();
-}
+void Winscene::unload() { Scene::unload(); }
 
 void GameOverScene::load() {
   _gameOverFont.loadFromFile("resources/fonts/PixelGameFont.ttf");
   _gameOverText.setFont(_gameOverFont);
   _gameOverText.setCharacterSize(60);
   _gameOverText.setPosition(500.f, 250.f);
-  _gameOverText.setString("GAME OVER\n\nYou ran out of time!\n\nReturning to the menu...");
+  _gameOverText.setString(
+      "GAME OVER\n\nYou ran out of time!\n\nReturning to the menu...");
 }
 
 void GameOverScene::update(const float &dt) {
@@ -437,6 +433,4 @@ void GameOverScene::render() {
   Scene::render();
 }
 
-void GameOverScene::unload() {
-  Scene::unload();
-}
+void GameOverScene::unload() { Scene::unload(); }

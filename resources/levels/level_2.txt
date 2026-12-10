@@ -9,8 +9,8 @@ w     wwwwwww                   w
 w                               w
 w  n         wwwwwww            w
 w  wwww                         w
-w       wwww                    w
-w                  n            w
+w                               w
+w        www       n            w
 w              wwwww            w
 w         n                     w
 w         wwwww                 w
