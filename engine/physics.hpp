@@ -5,8 +5,8 @@
 
 class Physics {
 public:
-  static void initialise(); // initialise the box2d world
-  static void shutdown(); // close the physics engine
+  static void initialise();          // initialise the box2d world
+  static void shutdown();            // close the physics engine
   static void update(const float &); // step the simulation
 
   static b2WorldId get_world_id();
@@ -28,7 +28,7 @@ public:
   static constexpr int sub_step_count =
       4; // specific box2d parameter (see box2d API)
   static constexpr float time_step = 0.017f; // 60FPS update
-  static constexpr float gravity = -9.8f;    // gravity constant
+  static constexpr float gravity = -16.8f;   // gravity constant
 private:
   static b2WorldId _world_id;
 };
