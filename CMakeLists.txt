@@ -22,7 +22,7 @@ link_directories("${CMAKE_BINARY_DIR}/lib/box2d/bin")
 #### level system ####
 add_library(tile_level STATIC tile_level_loader/level_system.cpp)
 target_include_directories(tile_level INTERFACE tile_level_loader)
-target_link_libraries(tile_level sfml-graphics)
+target_link_libraries(tile_level sfml-graphics sfml-audio)
 
 #### Engine ####
 add_library(engine STATIC engine/game_system.cpp 
@@ -30,14 +30,16 @@ add_library(engine STATIC engine/game_system.cpp
                         engine/ecm.cpp
                         engine/physics.cpp)
 target_include_directories(engine INTERFACE engine ${SFML_INCS} ${B2D_INCS} tile_level_loader)
-target_link_libraries(engine sfml-graphics box2d tile_level)
+target_link_libraries(engine sfml-graphics box2d tile_level sfml-audio)
 
 #### executable ####
 add_executable(platformer 
     main.cpp 
     scenes.cpp
     graphics_cmps.cpp
-    physics_cmps.cpp)
+    keybindmanager.cpp
+    physics_cmps.cpp
+    enemy_cmps.cpp)
 target_include_directories(platformer PRIVATE ${SFML_INCS} ${B2D_INCS} engine tile_level_loader)
 target_link_libraries(platformer sfml-graphics box2d engine tile_level)
 set_target_properties(platformer 

@@ -1,5 +1,5 @@
 #pragma once
-#include "level_system.hpp"
+#include "../tile_level_loader/level_system.hpp"
 #include <SFML/Graphics.hpp>
 #include <box2d/box2d.h>
 
@@ -28,7 +28,7 @@ public:
   static constexpr int sub_step_count =
       4; // specific box2d parameter (see box2d API)
   static constexpr float time_step = 0.017f; // 60FPS update
-  static constexpr float gravity = -9.8f;    // gravity constant
+  static constexpr float gravity = -16.8f;   // gravity constant
 private:
   static b2WorldId _world_id;
 };
