@@ -1,0 +1,1 @@
+[![Build, Test, and Release (Windows & Linux)](https://github.com/sd-napier/SET09121_Coursework/actions/workflows/main.yml/badge.svg)](https://github.com/sd-napier/SET09121_Coursework/actions/workflows/main.yml)
