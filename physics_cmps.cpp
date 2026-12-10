@@ -1,5 +1,6 @@
 #include "physics_cmps.hpp"
 #include "game_parameters.hpp"
+#include "keybindmanager.hpp"
 #include "level_system.hpp"
 #include "physics.hpp"
 #include <algorithm>
@@ -300,22 +301,26 @@ void PlayerPhysicsComponent::update(const float &dt) {
   if (pos.y > param::game_height) {
     teleport(ls::get_start_position());
   }
-  if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
-      sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
-    // Moving Either Left or Right
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
+
+  // This part handles the movement of the cat
+  auto &keybinds = KeyBindManager::get_instance();
+  if (keybinds.isActionPressed("MoveLeft") ||
+      keybinds.isActionPressed("MoveRight")) {
+
+    if (keybinds.isActionPressed("MoveRight")) {
       impulse({(dt * _ground_speed), 0});
     } else {
       impulse({-(dt * _ground_speed), 0});
     }
+
   } else {
     // Dampen X axis movement
     dampen({0.9f, 1.0f});
   }
-
-  // Handle Jump
-  if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) {
+  // Handle Jump using saved keybind
+  if (keybinds.isActionPressed("Jump")) {
     _grounded = is_grounded();
+
     if (_grounded) {
       set_velocity(sf::Vector2f(get_velocity().x, 0.f));
       teleport(sf::Vector2f(pos.x, pos.y - 2.0f));
