@@ -227,7 +227,7 @@ void LevelScene::_load_level(const std::string &file_path) {
                 << spawn.y << std::endl;
       continue;
     }
-
+    // This part creates the enemies according to pre-set positions
     auto enemy = make_entity();
     sf::Vector2f pos = ls::get_tile_position({spawn.x, ground_y});
     pos.x += param::tile_size / 2.f;

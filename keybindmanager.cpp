@@ -24,7 +24,6 @@ bool KeyBindManager::loadFromFile(const std::string &filepath) {
     // Uses index of action (key), and then assigns the keycode value
     _bindings[action] = static_cast<sf::Keyboard::Key>(keyCode);
   }
-
   return true;
 }
 
@@ -52,7 +51,6 @@ bool KeyBindManager::writeToFile(const std::string &filepath) const {
   for (const auto &pair : _bindings) {
     keybindsSaver << pair.first << " " << static_cast<int>(pair.second) << "\n";
   }
-
   return true;
 }
 
@@ -70,7 +68,6 @@ sf::Keyboard::Key KeyBindManager::getBinding(const std::string &action) const {
   if (it != _bindings.end()) {
     return it->second;
   }
-
   return sf::Keyboard::Unknown;
 }
 
@@ -82,7 +79,6 @@ bool KeyBindManager::isActionPressed(const std::string &action) const {
   if (key != sf::Keyboard::Unknown) {
     return sf::Keyboard::isKeyPressed(key);
   }
-
   return false;
 }
 
